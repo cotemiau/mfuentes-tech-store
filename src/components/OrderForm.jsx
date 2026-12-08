@@ -1,0 +1,13 @@
+import React,{useRef,useState} from 'react';
+import SimpleReactValidator from 'react-simple-validator';
+import {addDoc,collection,serverTimestamp} from 'firebase/firestore';
+import {db} from '../services/firebase';
+import {total} from '../data/cart';
+// Ejercicio 2: validación explícita y escritura en Firestore.
+export default function OrderForm({cart,user,onSaved}){
+ const [form,setForm]=useState({name:'',email:'',address:''});const [status,setStatus]=useState('');const [busy,setBusy]=useState(false);const [,refresh]=useState(0);
+ const validator=useRef(null);if(!validator.current)validator.current=new SimpleReactValidator({element:message=><div className="text-danger small">{message}</div>,messages:{required:'Este campo es obligatorio.',email:'Ingresa un correo válido.',min:'No cumple el mínimo requerido.'}});
+ const fields=[['name','Nombre completo','text','required|min:3'],['email','Correo electrónico','email','required|email'],['address','Dirección de entrega','text','required|min:5']];
+ async function submit(e){e.preventDefault();if(busy)return;if(!validator.current.allValid()){validator.current.showMessages();refresh(n=>n+1);return;}if(!form.name.trim()||!form.address.trim()){setStatus('Completa los datos sin espacios vacíos.');return;}if(!cart.length){setStatus('Agrega al menos un producto.');return;}if(!db){setStatus('Firebase no está configurado. No se guardó ningún pedido.');return;}if(!user){setStatus('Inicia sesión antes de enviar el pedido.');return;}setBusy(true);setStatus('');try{const ref=await addDoc(collection(db,'orders'),{uid:user.uid,name:form.name.trim(),email:form.email.trim(),address:form.address.trim(),items:cart.map(({id,name,price,quantity})=>({id,name,price,quantity})),total:total(cart),createdAt:serverTimestamp()});setStatus(`Pedido registrado: ${ref.id}`);setForm({name:'',email:'',address:''});validator.current.hideMessages();onSaved(cart);}catch(err){setStatus(`No se pudo guardar el pedido (${err.code||'error'}).`);}finally{setBusy(false);}}
+ return <section className="card p-3 mt-3"><h2 className="h4">Datos del pedido</h2><form onSubmit={submit} noValidate>{fields.map(([key,label,type,rules])=><div className="mb-3" key={key}><label htmlFor={key} className="form-label">{label}</label><input id={key} type={type} className="form-control" value={form[key]} maxLength={200} disabled={busy} onChange={e=>setForm({...form,[key]:e.target.value})}/>{validator.current.message(label,form[key],rules)}</div>)}<button className="btn btn-primary w-100" disabled={busy}>{busy?'Guardando…':'Registrar pedido'}</button></form><p className="small mt-2 mb-0" role="status">{status}</p></section>
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+mobile/node_modules/
+mobile/platforms/
+mobile/plugins/
+mobile/www/
+*.jks
+*.keystore
+build.json
+firebase-debug.log

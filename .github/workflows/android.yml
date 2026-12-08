@@ -1,0 +1,39 @@
+name: Compilación Android de prueba
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_FIREBASE_STORAGE_ENABLED: ${{ vars.VITE_FIREBASE_STORAGE_ENABLED }}
+      - run: npm run mobile:prepare
+      - working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cordova prepare android
+          npx cordova requirements android
+          npx cordova build android --debug
+      - run: >-
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose mobile/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MFuentes-debug
+          path: mobile/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

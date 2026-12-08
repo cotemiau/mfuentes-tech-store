@@ -1,2 +1,2 @@
 # Estado del proyecto
-Proyecto académico MFuentes Tech Store. Firebase Auth y Firestore configurados en consola; Storage en nube pendiente de autorización de facturación. Las pruebas de integración, Netlify y Android deben verificarse antes de la entrega.
+Firebase Auth y Firestore configurados en consola por la estudiante. Storage en nube pendiente de autorización de facturación. La configuración web se integra al código; las pruebas de integración, Netlify y Android deben verificarse. Las 15 pruebas unitarias de la versión V1.2 se ejecutaron localmente con Node y aprobaron; CI verificará esta revisión. No se han generado cargos.

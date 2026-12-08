@@ -1,0 +1,17 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {addItem,changeQuantity,total,restoreCart,MAX_QUANTITY,subtractPurchased} from '../src/data/cart.js';import {products} from '../src/data/products.js';
+const p=products[0],q=products[1];
+test('agregar producto sin mutar estado',()=>{const old=[];assert.equal(addItem(old,p)[0].quantity,1);assert.equal(old.length,0)});
+test('agregar repetido incrementa cantidad',()=>{const old=addItem([],p);const next=addItem(old,p);assert.equal(next[0].quantity,2);assert.equal(old[0].quantity,1);assert.equal(next.length,1)});
+test('total de varios productos',()=>assert.equal(total(addItem(addItem(addItem([],p),p),q)),p.price*2+q.price));
+test('quitar última unidad elimina producto',()=>assert.deepEqual(changeQuantity(addItem([],p),p.id,-1),[]));
+test('carrito vacío total cero',()=>assert.equal(total([]),0));
+test('cambiar cantidad conserva otros productos',()=>{const c=addItem(addItem([],p),q);assert.equal(changeQuantity(c,p.id,1)[1].quantity,1)});
+test('restauración recupera precios oficiales',()=>{const result=restoreCart(JSON.stringify([{id:p.id,price:1,quantity:2}]),products);assert.equal(total(result),p.price*2)});
+test('restauración ignora entradas desconocidas y cantidades inválidas',()=>assert.deepEqual(restoreCart(JSON.stringify([{id:'otro',quantity:2},{id:p.id,quantity:-2}]),products),[]));
+test('restauración tolera JSON corrupto',()=>assert.deepEqual(restoreCart('{',products),[]));
+test('restauración tolera valores nulos',()=>assert.deepEqual(restoreCart('[null,{},false]',products),[]));
+test('cantidad máxima y duplicados en almacenamiento',()=>{const result=restoreCart(JSON.stringify([{id:p.id,quantity:999},{id:p.id,quantity:1}]),products);assert.equal(result.length,1);assert.equal(addItem(result,p)[0].quantity,MAX_QUANTITY)});
+test('cambio fraccional no modifica el carrito',()=>{const cart=addItem([],p);assert.equal(changeQuantity(cart,p.id,0.5),cart)});
+test('conserva productos añadidos mientras se registra el pedido',()=>{const sent=addItem([],p);const current=addItem(addItem(sent,p),q);assert.deepEqual(subtractPurchased(current,sent).map(x=>[x.id,x.quantity]),[[p.id,1],[q.id,1]]);});
+test('descuenta únicamente las unidades enviadas',()=>assert.deepEqual(subtractPurchased(addItem([],p),addItem([],p)),[]));
+test('no produce cantidades negativas',()=>assert.deepEqual(subtractPurchased([],addItem([],p)),[]));
