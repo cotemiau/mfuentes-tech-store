@@ -1,0 +1,36 @@
+name: Preparar entrega académica
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/entrega.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archivar código fuente exacto
+        run: |
+          mkdir -p entrega
+          git archive --format=zip --prefix=mfuentes-tech-store/ --output=entrega/MFuentes-codigo.zip HEAD
+          git rev-parse HEAD > entrega/COMMIT.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: MFuentes-debug
+          run-id: 48145245491
+          github-token: ${{ github.token }}
+          path: entrega/android
+      - name: Comprobar archivos
+        run: |
+          test -s entrega/android/app-debug.apk
+          unzip -t entrega/MFuentes-codigo.zip
+          cd entrega
+          sha256sum MFuentes-codigo.zip android/app-debug.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MFuentes-entrega-tecnica
+          path: entrega/
+          if-no-files-found: error
