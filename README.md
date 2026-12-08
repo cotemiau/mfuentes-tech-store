@@ -50,6 +50,6 @@ Ajustar rutas al SDK y APK real. No compartir clave ni contraseña. La firma deb
 
 ## Correspondencia con el examen
 1. ProductList: clase, state, this.setState, map; ProductCard: props y callback; Cart.
-2. OrderForm: react-simple-validator y Firestore addDoc.
+2. OrderForm: simple-react-validator y Firestore addDoc.
 3. Bootstrap, Account: Auth y Storage, Cordova, instrucciones de APK.
 El enrutamiento utiliza HashRouter para compatibilidad con WebView. Ver ENTREGA.md para evidencias. No se declaran pruebas de integración, despliegue ni APK que no se hayan ejecutado.

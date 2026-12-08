@@ -1,5 +1,5 @@
 import React,{useRef,useState} from 'react';
-import SimpleReactValidator from 'react-simple-validator';
+import SimpleReactValidator from 'simple-react-validator';
 import {addDoc,collection,serverTimestamp} from 'firebase/firestore';
 import {db} from '../services/firebase';
 import {total} from '../data/cart';
