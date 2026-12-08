@@ -1,0 +1,37 @@
+name: Pruebas de integración Firebase local
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/firebase-local.yml'
+      - 'e2e/**'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1 firebase-tools@14.27.0
+      - run: npx playwright install --with-deps chromium
+      - name: Prueba de navegador y reglas (solo emuladores)
+        run: |
+          mkdir -p evidence
+          npx firebase emulators:exec --project demo-mfuentes --only auth,firestore,storage "bash e2e/run.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-emulador-firebase
+          path: |
+            evidence/
+            test-results/
+          if-no-files-found: warn
